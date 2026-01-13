@@ -1,37 +1,64 @@
 ## (class) `SitemapManager`
 
-### `constructor (options: Options)`
+### `constructor(options: Options)`
 
 **Arguments:**
 
-|name|type|required|description|tips|
-|:-:|:-:|:-:|-|-|
-|options|[`Options`](https://github.com/CBW2007/sitemap-manager/wiki/Types#options)|Y|Put options here.||
+| name | type | required | description | tips |
+| :-: | :-: | :-: | - | - |
+| options | [Options](Types.md#options) | Y | Constructor options. | |
 
 **Description:**
-Init sitemap manager.
 
-### `addUrl (category: string, url: UrlObj[] | UrlObj): void`
+Creates a new sitemap manager instance.
+
+Notes:
+
+- `options.siteURL` is required.
+- `options.outDir` defaults to `./public`.
+- `options.pathPrefix` defaults to `''`.
+
+### `addUrl(category: string, url: UrlObj[] | UrlObj): void`
 
 **Arguments:**
-|name|type|required|description|tips|
-|:-:|:-:|:-:|-|-|
-|category|string|Y|Which category does the urls belong to.||
-|url|`Array<`[`UrlObj`](https://github.com/CBW2007/sitemap-manager/wiki/Types#urlobj)`>` \| [`UrlObj`](https://github.com/CBW2007/sitemap-manager/wiki/Types#urlobj)|Y||Can be an array of urls or a single url.|
+
+| name | type | required | description | tips |
+| :-: | :-: | :-: | - | - |
+| category | string | Y | Category name used to group URLs into `sitemap-<category>.xml`. | |
+| url | [UrlObj](Types.md#urlobj) \| [UrlObj[]](Types.md#urlobj) | Y | One URL object or an array of them. | |
 
 **Returns:**
+
 None
 
 **Description:**
-Init sitemap manager.
 
-### `finish (): Promise<void>`
+Adds one or more URLs into the given category.
+
+Notes:
+
+- URLs are de-duplicated globally by `loc.toString()`.
+- Duplicate URLs trigger `hooks.warningHandler` and are skipped.
+- Calling `addUrl()` after `finish()` throws.
+
+### `finish(): Promise<void>`
 
 **Arguments:**
+
 None
 
 **Returns:**
-None
+
+`Promise<void>`
 
 **Description:**
-Called after ALL the urls have been added.
+
+Finalizes the lifecycle and writes sitemap files via `hooks.fileHandler`.
+
+It writes:
+
+- `sitemap.xml` (index)
+- `sitemap-<category>.xml` (one per category)
+- `sitemap.xsl`
+
+Calling `finish()` more than once rejects.
